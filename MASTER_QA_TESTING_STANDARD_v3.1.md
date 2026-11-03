@@ -535,6 +535,18 @@ Untuk menjaga kebersihan repositori GitHub dan mencegah folder proyek dipenuhi o
 4. **Audit Kebersihan Repositori:**
    - Setiap AI Agent atau Automation Tester wajib memastikan `git status -s` tetap bersih dan tidak memunculkan untracked files (`??`) akibat penempatan file hasil yang salah.
 
+### 9. Standar Impor Kode Asli Sistem & Isolasi Lingkungan Lokal (Upstream Code Inspection)
+Untuk memungkinkan inspeksi mendalam (white-box discovery) terhadap logika bisnis aplikasi tanpa mengotori repositori testing atau membahayakan data produksi:
+1. **Zona Impor Kode Asli Terisolasi (`system-source/` & `app/`):**
+   - Pengembang/QA dapat meng-clone kode aplikasi asli ke dalam folder `system-source/` atau `app/`.
+   - Folder ini berstatus **MUTLAK DI-IGNORE** oleh `.gitignore`, sehingga saat pengguna melakukan `git push` pada repositori testing, kode aplikasi asli **TIDAK AKAN IKUT TER-PUSH**.
+2. **Sinkronisasi Berkala (`pull:source`):**
+   - Disediakan script automasi `npm run pull:source` untuk memudahkan update berkala (`git pull`) kode asli sistem secara instan.
+3. **Pemberian Konteks Penuh kepada AI:**
+   - AI Agent dapat membaca skema validasi form, middleware otentikasi, rute API, dan model database langsung dari kode asli di `system-source/` untuk merancang skenario uji fungsional yang 100% akurat.
+4. **Isolasi Lingkungan (Non-Destructive Local Testing):**
+   - Dilengkapi toggle `TARGET_ENV=remote` vs `TARGET_ENV=local` pada file `.env`. Saat pengujian dijalankan ke `local`, target URL mengarah ke server development lokal (`http://localhost:3000` / `http://localhost:3001`), menjaga data produksi di cloud tetap bersih dan terlindungi.
+
 ---
 
-**Version 3.1 — Revisi arsitektur Dual-Platform (Admin LMS vs Portal Siswa), pemisahan sheet (Test Case Admin & User), 47 Canonical Baseline Test Cases, kebijakan Evidence on Error Only, kewajiban Real-Time Online Apps Script Sync, dan Aturan Root Penempatan File Output (Zero Workspace Pollution).**
+**Version 3.1 — Revisi arsitektur Dual-Platform (Admin LMS vs Portal Siswa), pemisahan sheet (Test Case Admin & User), 47 Canonical Baseline Test Cases, kebijakan Evidence on Error Only, kewajiban Real-Time Online Apps Script Sync, Aturan Root Penempatan File Output (Zero Workspace Pollution), dan Standar Impor Kode Asli Sistem Terisolasi (Upstream Source Inspection).**

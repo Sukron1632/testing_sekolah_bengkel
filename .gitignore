@@ -79,3 +79,12 @@ Desktop.ini
 # 9. Antigravity & Agent Temporary System Storage
 .system_generated/
 .gemini/
+
+# 10. Kode Asli Sistem / Upstream Application Source Code (STRICT ISOLATION)
+# Folder ini khusus untuk git clone / git pull berkala kode asli sistem agar AI mendapatkan
+# konteks penuh tanpa mengikutsertakan kode aplikasi saat git push di repositori testing ini.
+app/
+system-source/
+source-code/
+upstream/
+

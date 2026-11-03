@@ -60,3 +60,19 @@ Untuk menjamin repositori GitHub tetap bersih dan tidak kembali dipenuhi oleh fi
 4. **Verifikasi Kebersihan:**
    - Setelah menjalankan pengujian atau membuat script, AI wajib memastikan bahwa `git status -s` bersih dari untracked files (`??`) yang tidak semestinya.
 
+---
+
+### 6. PANDUAN IMPORT & TESTING KODE ASLI SISTEM (LOCAL CONTEXT & ISOLATION)
+Untuk mendukung penelusuran kode asli (white-box inspection) tanpa mengotori repositori pengujian atau merusak data produksi:
+1. **Zona Impor Kode Asli (`system-source/` atau `app/`):**
+   - Repositori kode asli sistem (LMS / Portal Siswa) di-clone ke dalam folder `system-source/` atau `app/`.
+   - Folder ini **MUTLAK TER-IGNORE** di `.gitignore` sehingga tidak akan pernah ikut ter-push ke repositori GitHub testing ini.
+2. **Sinkronisasi Berkala (`git pull`):**
+   - Jalankan `npm run pull:source` untuk melakukan pull berkala otomatis pada seluruh repositori yang ada di `system-source/`.
+3. **Pemanfaatan Konteks Penuh oleh AI:**
+   - AI Agent diizinkan membaca file schema database, rute API, validasi form, dan komponen UI di dalam `system-source/` untuk menyusun test case yang 100% presisi dan sesuai dengan logika bisnis aplikasi asli.
+4. **Isolasi Data Produksi (Target Switch):**
+   - Jika kode asli dijalankan di localhost, ubah `TARGET_ENV=local` di file `.env`.
+   - Pengujian lokal berjalan terhadap basis data lokal/mock sehingga integritas data produksi di cloud tetap aman 100%.
+
+

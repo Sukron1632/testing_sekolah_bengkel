@@ -16,6 +16,7 @@
     "test:cross-mode": "playwright test tests/e2e/cross-mode.spec.js --headed",
     "test:all": "playwright test --headed",
     "generate-data": "node src/data-generator/cli.js",
+    "pull:source": "node scripts/pull-source.js",
     "start:mock": "node mock-server/server.js",
     "sync:sheets": "node src/sheets/test-sheets.js",
     "test:smoke-sanity": "playwright test tests/admin/smoke-sanity-full-admin.spec.js tests/user/smoke-sanity-full-user.spec.js tests/e2e/smoke-sanity-cross.spec.js",
