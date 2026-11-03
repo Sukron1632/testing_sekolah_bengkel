@@ -41,3 +41,22 @@ Aturan ini mengikat seluruh pengujian otomatis (Playwright MCP, Jest/Node runner
   - Navigasi halaman: Maksimal 15 detik (`{ timeout: 15000, waitUntil: 'domcontentloaded' }`).
   - Batas waktu test keseluruhan: 45 detik (`test.setTimeout(45000)`).
   - Dual Gemini AI audit call: Maksimal 5 detik dengan fallback terstruktur jika API lambat.
+
+---
+
+### 5. ATURAN ROOT PENEMPATAN FILE HASIL & ARTIFAK (ZERO REPO POLLUTION)
+Untuk menjamin repositori GitHub tetap bersih dan tidak kembali dipenuhi oleh file artefak/log di lokasi yang salah:
+1. **Prinsip Mandatory Folder Berstatus `.gitignore`:**
+   - Semua file output pengujian, log run, gambar/banner AI, dan file scratch **HANYA BOLEH DITARUH PADA FOLDER YANG SUDAH TERDAFTAR DI `.gitignore`**.
+2. **Matriks Penempatan File:**
+   - **Screenshot Bug & Failure:** Wajib di `reports/admin/screenshots/` atau `reports/user/screenshots/` (Masuk `.gitignore`).
+   - **Log & Laporan Pengujian (CSV/JSON):** Wajib di `reports/admin/` atau `reports/user/` (Masuk `.gitignore`).
+   - **Media, Gambar & Banner Hasil AI:** Wajib di `data/images/` (Masuk `.gitignore`).
+   - **Script Eksplorasi / Scratch / Debug Sementara:** Wajib di `scratch/` (Masuk `.gitignore`). Dilarang membuat script sementara di `src/` atau root direktori.
+   - **Playwright Trace, Video & HTML Reports:** Wajib di `test-results/` atau `playwright-report/` (Masuk `.gitignore`).
+3. **Larangan Keras:**
+   - **DILARANG** membuat atau menyimpan file hasil output (`.csv`, `.log`, `.png`, `.jpg`, `.json`) di root repositori.
+   - **DILARANG** mengotori folder kode sumber (`src/`) dan folder pengujian (`tests/`) dengan file output/artefak testing.
+4. **Verifikasi Kebersihan:**
+   - Setelah menjalankan pengujian atau membuat script, AI wajib memastikan bahwa `git status -s` bersih dari untracked files (`??`) yang tidak semestinya.
+

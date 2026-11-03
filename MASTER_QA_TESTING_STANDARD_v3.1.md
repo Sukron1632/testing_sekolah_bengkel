@@ -519,6 +519,22 @@ Untuk memastikan transparansi dan pelaporan instan bagi stakeholder dan tim QA:
    - Hasil pengujian **DILARANG HANYA BERHENTI DI PENYIMPANAN LOKAL** (`reports/test_results.csv`).
    - Setiap kali running testing dijalankan di terminal atau CI/CD, status di Google Spreadsheet online **wajib langsung ter-update secara real-time**.
 
+### 8. Aturan Root & Standar Penempatan File Output (Zero Workspace Pollution)
+Untuk menjaga kebersihan repositori GitHub dan mencegah folder proyek dipenuhi oleh file artefak hasil automasi di tempat yang salah:
+1. **Kewajiban Menaruh File Hanya di Folder yang Masuk `.gitignore`:**
+   - Seluruh artefak hasil eksekusi pengujian, file dump, media generasi AI, screenshot, dan script sementara **WAJIB HANYA DITARUH DI FOLDER YANG TELAH MASUK DAFTAR `.gitignore`**.
+2. **Pemetaan Lokasi Penyimpanan Wajib:**
+   - **Screenshot Bukti Bug / Kegagalan:** Wajib di `reports/admin/screenshots/` atau `reports/user/screenshots/` (Masuk `.gitignore`).
+   - **File Laporan CSV / JSON Pengujian:** Wajib di `reports/admin/` atau `reports/user/` (Masuk `.gitignore`).
+   - **Gambar / Banner / Media Hasil Generasi AI:** Wajib di `data/images/` (Masuk `.gitignore`).
+   - **Script Eksplorasi & Debugging Sementara:** Wajib di `scratch/` (Masuk `.gitignore`). Dilarang membuat script sekali pakai di `src/` atau root.
+   - **Playwright Trace, Video, & Laporan HTML:** Wajib di `test-results/` atau `playwright-report/` (Masuk `.gitignore`).
+3. **Larangan Keras (Strict Prohibitions):**
+   - **DILARANG** menaruh file hasil pengujian (`.csv`, `.log`, `.png`, `.jpg`, `.json`) di root direktori proyek.
+   - **DILARANG** mengotori folder kode sumber (`src/`) dan folder test suite (`tests/`) dengan file artefak/log hasil run. Kedua folder ini murni untuk kode sumber yang terawat dan permanen.
+4. **Audit Kebersihan Repositori:**
+   - Setiap AI Agent atau Automation Tester wajib memastikan `git status -s` tetap bersih dan tidak memunculkan untracked files (`??`) akibat penempatan file hasil yang salah.
+
 ---
 
-**Version 3.1 — Revisi arsitektur Dual-Platform (Admin LMS vs Portal Siswa), pemisahan sheet (Test Case Admin & User), 47 Canonical Baseline Test Cases, kebijakan Evidence on Error Only, dan kewajiban Real-Time Online Apps Script Sync.**
+**Version 3.1 — Revisi arsitektur Dual-Platform (Admin LMS vs Portal Siswa), pemisahan sheet (Test Case Admin & User), 47 Canonical Baseline Test Cases, kebijakan Evidence on Error Only, kewajiban Real-Time Online Apps Script Sync, dan Aturan Root Penempatan File Output (Zero Workspace Pollution).**

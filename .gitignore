@@ -1,8 +1,8 @@
-# ==========================================
-# GITIGNORE: SEKOLAH BENGKEL AUTOMATION
-# ==========================================
+# ==============================================================================
+# MASTER GITIGNORE: SEKOLAH BENGKEL AUTOMATION & QA TESTING ECOSYSTEM
+# ==============================================================================
 
-# 1. Environment & Secret Kredensial (JANGAN PERNAH DI-PUSH KE GITHUB)
+# 1. Environment & Secret Credentials (STRICT PRIVACY - DILARANG KE GITHUB)
 .env
 .env.*
 !.env.example
@@ -11,30 +11,71 @@ token.json
 service-account.json
 *.pem
 *.key
+*.cert
 
-# 2. Dependencies
+# 2. Dependencies & Package Managers
 node_modules/
 package-lock.json.backup
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
-# 3. Laporan Hasil Testing & Evidence (Agar Repo Bersih)
+# 3. Hasil Pengujian, Evidence, & Report Runs (Agar Repo Bersih dari Duplikasi)
 reports/
 test-results/
 playwright-report/
 blob-report/
 playwright/.cache/
+allure-results/
+allure-report/
+coverage/
+.nyc_output/
+
+# 4. Data & Dokumentasi Redundan (Tersinkronisasi Online di Google Sheets & Root Standard)
+data/
+docs/
+
+# 5. Media, Video Recording & Binary Generasi AI (Cegah Bloatware Repo)
 *.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
 *.webm
+*.mp4
+*.mov
+*.har
 *.zip
+*.tar.gz
+*.rar
+*.7z
 
-# 4. Folder Scratch & File Debug Sementara
+# 6. File Scratch, Debug, & Temporary Workspace
 scratch/
+tmp/
+temp/
 *.log
+*.tmp
+*.temp
+*.bak
 
-# 5. OS & Editor Cache
+# 7. Microsoft Excel Temporary Lock Files
+~$*.xlsx
+~$*.xls
+~$*.csv
+
+# 8. OS & IDE System Files
 .DS_Store
 Thumbs.db
+ehthumbs.db
+Desktop.ini
 .vscode/
 .idea/
+*.sublime-workspace
+*.sublime-project
 
-# 6. Antigravity / Agent Temporary Storage
+# 9. Antigravity & Agent Temporary System Storage
 .system_generated/
+.gemini/

@@ -37,41 +37,54 @@ function generateFallbackUserData(customPrompt = '') {
 }
 
 /**
- * Helper untuk memanggil Gemini API dengan schema JSON terstruktur & timeout guard
+ * Helper untuk memanggil Gemini API dengan schema JSON terstruktur, timeout guard, dan Tiered Model Escalation
  */
-async function callGeminiStructuredWithTimeout(apiKey, prompt, modelName, timeoutMs = 5000) {
-  const apiCall = (async () => {
-    const ai = new GoogleGenAI({ apiKey });
-    const response = await ai.models.generateContent({
-      model: modelName,
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        responseJsonSchema: {
-          type: Type.OBJECT,
-          properties: {
-            fullName: { type: Type.STRING, description: 'Nama lengkap orang Indonesia' },
-            username: { type: Type.STRING, description: 'Username unik' },
-            email: { type: Type.STRING, description: 'Email unik profesional' },
-            phone: { type: Type.STRING, description: 'No HP format 0812xxxxxxxx' },
-            role: { type: Type.STRING, description: 'Jabatan/Role pengguna' },
-            department: { type: Type.STRING, description: 'Divisi atau unit kerja' },
-            password: { type: Type.STRING, description: 'Password kuat minimal 8 karakter' },
-            address: { type: Type.STRING, description: 'Alamat realistis' },
-            notes: { type: Type.STRING, description: 'Catatan tambahan profil atau sertifikasi' },
+async function callGeminiStructuredWithTimeout(apiKey, prompt, modelName, timeoutMs = 10000) {
+  const candidateModels = [modelName, 'gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'].filter((v, i, a) => v && a.indexOf(v) === i);
+  const ai = new GoogleGenAI({ apiKey });
+
+  for (const m of candidateModels) {
+    try {
+      const perModelTimeout = m === 'gemini-3.8-flash' ? 6000 : 10000;
+      const apiCall = (async () => {
+        const response = await ai.models.generateContent({
+          model: m,
+          contents: prompt,
+          config: {
+            responseMimeType: 'application/json',
+            responseJsonSchema: {
+              type: Type.OBJECT,
+              properties: {
+                fullName: { type: Type.STRING, description: 'Nama lengkap orang Indonesia' },
+                username: { type: Type.STRING, description: 'Username unik' },
+                email: { type: Type.STRING, description: 'Email unik profesional' },
+                phone: { type: Type.STRING, description: 'No HP format 0812xxxxxxxx' },
+                role: { type: Type.STRING, description: 'Jabatan/Role pengguna' },
+                department: { type: Type.STRING, description: 'Divisi atau unit kerja' },
+                password: { type: Type.STRING, description: 'Password kuat minimal 8 karakter' },
+                address: { type: Type.STRING, description: 'Alamat realistis' },
+                notes: { type: Type.STRING, description: 'Catatan tambahan profil atau sertifikasi' },
+              },
+              required: ['fullName', 'username', 'email', 'phone', 'role', 'department', 'password'],
+            },
           },
-          required: ['fullName', 'username', 'email', 'phone', 'role', 'department', 'password'],
-        },
-      },
-    });
-    return JSON.parse(response.text);
-  })();
+        });
+        return JSON.parse(response.text);
+      })();
 
-  const timeoutPromise = new Promise((_, reject) =>
-    setTimeout(() => reject(new Error(`Koneksi Gemini API timeout setelah ${timeoutMs / 1000} detik`)), timeoutMs)
-  );
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error(`Timeout ${perModelTimeout / 1000}s pada model ${m}`)), perModelTimeout)
+      );
 
-  return Promise.race([apiCall, timeoutPromise]);
+      const res = await Promise.race([apiCall, timeoutPromise]);
+      res._usedModel = m;
+      return res;
+    } catch (err) {
+      console.warn(`⚠️ [Gemini Model Escalation] Model '${m}' terkendala (${err.message}). Mencoba tier berikutnya...`);
+    }
+  }
+
+  throw new Error(`Semua candidate model (${candidateModels.join(', ')}) gagal merespons.`);
 }
 
 /**
@@ -146,15 +159,15 @@ Berikan catatan tambahan mengenai sertifikasi teknis pada field notes.`;
 
   try {
     console.log(`🤖 [Gemini AI] Mengenerate data menggunakan ${primaryName}...`);
-    const data = await callGeminiStructuredWithTimeout(primaryToken, basePrompt, modelName, 5000);
+    const data = await callGeminiStructuredWithTimeout(primaryToken, basePrompt, modelName);
     
     const uniqueSuffix = Date.now().toString().slice(-4);
     data.username = `${data.username}_${uniqueSuffix}`;
     const [u, d] = data.email.split('@');
     data.email = `${u}+${uniqueSuffix}@${d || 'bengkel.id'}`;
-    data.source = `Gemini AI (${primaryName})`;
+    data.source = `Gemini AI (${primaryName} - ${data._usedModel || modelName})`;
 
-    console.log(`✅ [Gemini AI] Berhasil mengenerate: ${data.fullName} (${data.email})`);
+    console.log(`✅ [Gemini AI] Berhasil mengenerate: ${data.fullName} (${data.email}) via ${data._usedModel || modelName}`);
     return data;
   } catch (error) {
     console.warn(`⚠️ [Gemini AI] ${primaryName} terkendala (${error.message})`);
@@ -163,14 +176,14 @@ Berikan catatan tambahan mengenai sertifikasi teknis pada field notes.`;
     if (secondaryToken) {
       console.log('🔄 [Gemini Failover] Otomatis beralih ke Token Cadangan (Token 2)...');
       try {
-        const data = await callGeminiStructuredWithTimeout(secondaryToken, basePrompt, modelName, 5000);
+        const data = await callGeminiStructuredWithTimeout(secondaryToken, basePrompt, modelName);
         const uniqueSuffix = Date.now().toString().slice(-4);
         data.username = `${data.username}_${uniqueSuffix}`;
         const [u, d] = data.email.split('@');
         data.email = `${u}+${uniqueSuffix}@${d || 'bengkel.id'}`;
-        data.source = `Gemini AI (Token Cadangan / Token 2)`;
+        data.source = `Gemini AI (Token Cadangan - ${data._usedModel || modelName})`;
 
-        console.log(`✅ [Gemini Failover Sukses] Berhasil via Token 2: ${data.fullName}`);
+        console.log(`✅ [Gemini Failover Sukses] Berhasil via Token 2 (${data._usedModel || modelName}): ${data.fullName}`);
         return data;
       } catch (err2) {
         console.error('❌ [Gemini AI] Token 2 juga gagal:', err2.message);
@@ -372,58 +385,64 @@ Kategori: ${category}
 Tingkat Kesulitan: ${level}
 Pastikan terminologi teknis akurat (seperti ECU, busi, celah katup, throttle body, multimeter, scanner OBD).`;
 
-  try {
-    const aiCall = (async () => {
-      const ai = new GoogleGenAI({ apiKey: token });
-      const response = await ai.models.generateContent({
-        model: modelName,
-        contents: prompt,
-        config: {
-          responseMimeType: 'application/json',
-          responseJsonSchema: {
-            type: Type.OBJECT,
-            properties: {
-              title: { type: Type.STRING, description: 'Judul kursus otomotif lengkap dan menarik' },
-              slug: { type: Type.STRING, description: 'Slug url format kebab-case lowercase' },
-              category: { type: Type.STRING, description: 'Kategori spesialisasi bengkel' },
-              level: { type: Type.STRING, description: 'Tingkat keahlian (Pemula / Menengah / Mahir)' },
-              description: { type: Type.STRING, description: 'Deskripsi lengkap silabus dan sasaran belajar' },
-              price: { type: Type.STRING, description: 'Nominal harga kursus atau Gratis' },
-              chapters: {
-                type: Type.ARRAY,
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    chapterTitle: { type: Type.STRING, description: 'Judul bab materi' },
-                    lessons: {
-                      type: Type.ARRAY,
-                      items: { type: Type.STRING, description: 'Judul pelajaran / topik video' }
-                    }
-                  },
-                  required: ['chapterTitle', 'lessons']
+  const candidateModels = [modelName, 'gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'].filter((v, i, a) => v && a.indexOf(v) === i);
+  const ai = new GoogleGenAI({ apiKey: token });
+
+  for (const m of candidateModels) {
+    try {
+      const apiCall = (async () => {
+        const response = await ai.models.generateContent({
+          model: m,
+          contents: prompt,
+          config: {
+            responseMimeType: 'application/json',
+            responseJsonSchema: {
+              type: Type.OBJECT,
+              properties: {
+                title: { type: Type.STRING, description: 'Judul kursus otomotif lengkap dan menarik' },
+                slug: { type: Type.STRING, description: 'Slug url format kebab-case lowercase' },
+                category: { type: Type.STRING, description: 'Kategori spesialisasi bengkel' },
+                level: { type: Type.STRING, description: 'Tingkat keahlian (Pemula / Menengah / Mahir)' },
+                description: { type: Type.STRING, description: 'Deskripsi lengkap silabus dan sasaran belajar' },
+                price: { type: Type.STRING, description: 'Nominal harga kursus atau Gratis' },
+                chapters: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      chapterTitle: { type: Type.STRING, description: 'Judul bab materi' },
+                      lessons: {
+                        type: Type.ARRAY,
+                        items: { type: Type.STRING, description: 'Judul pelajaran / topik video' }
+                      }
+                    },
+                    required: ['chapterTitle', 'lessons']
+                  }
                 }
-              }
-            },
-            required: ['title', 'slug', 'category', 'level', 'description', 'price', 'chapters']
+              },
+              required: ['title', 'slug', 'category', 'level', 'description', 'price', 'chapters']
+            }
           }
-        }
-      });
-      return JSON.parse(response.text);
-    })();
+        });
+        return JSON.parse(response.text);
+      })();
 
-    const timeoutPromise = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('Generate course timeout (6s)')), 6000)
-    );
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error(`Generate course timeout (8s) pada model ${m}`)), 8000)
+      );
 
-    const result = await Promise.race([aiCall, timeoutPromise]);
-    result.source = `Gemini AI (${modelName})`;
-    console.log(`✅ [Gemini Course Generator] Berhasil mengenerate kursus: "${result.title}" [${result.category}]`);
-    return result;
-  } catch (err) {
-    console.warn(`⚠️ [Gemini Course Generator] Error/Timeout (${err.message}). Beralih ke fallback lokal.`);
-    const sample = FALLBACK_COURSES[Math.floor(Math.random() * FALLBACK_COURSES.length)];
-    return sample;
+      const result = await Promise.race([apiCall, timeoutPromise]);
+      result.source = `Gemini AI (${m})`;
+      console.log(`✅ [Gemini Course Generator] Berhasil mengenerate kursus: "${result.title}" [${result.category}] via ${m}`);
+      return result;
+    } catch (err) {
+      console.warn(`⚠️ [Gemini Course Escalation] Model '${m}' terkendala (${err.message}). Mencoba tier berikutnya...`);
+    }
   }
+
+  console.warn('⚠️ [Gemini Course Generator] Semua candidate model gagal. Beralih ke fallback lokal.');
+  const sample = FALLBACK_COURSES[Math.floor(Math.random() * FALLBACK_COURSES.length)];
+  return sample;
 }
 
 
