@@ -1,0 +1,5 @@
+TestCaseID,Scenario,AdminRole,UserRoleToCreate,Department,ExpectedResult,Status
+TC-ADMIN-001,Admin membuat Mekanik Senior baru dengan Gemini AI,Admin Utama,Mekanik Senior,Operasional Bengkel,User tersimpan dan tampil di tabel,PENDING
+TC-ADMIN-002,Admin membuat Staff Kasir baru dengan Gemini AI,Admin Utama,Kasir & Keuangan,Keuangan,User tersimpan dan email terkirim,PENDING
+TC-ADMIN-003,Admin membuat Instruktur Vokasi baru dengan Gemini AI,Admin Utama,Instruktur Vokasi,Pelatihan Vokasi,User aktif dan role sesuai,PENDING
+TC-ADMIN-004,Validasi form jika email duplikat atau password lemah,Admin Utama,Staff Bengkel,Operasional Bengkel,Sistem menampilkan pesan error validasi,PENDING

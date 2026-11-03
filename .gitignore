@@ -1,0 +1,40 @@
+# ==========================================
+# GITIGNORE: SEKOLAH BENGKEL AUTOMATION
+# ==========================================
+
+# 1. Environment & Secret Kredensial (JANGAN PERNAH DI-PUSH KE GITHUB)
+.env
+.env.*
+!.env.example
+credentials.json
+token.json
+service-account.json
+*.pem
+*.key
+
+# 2. Dependencies
+node_modules/
+package-lock.json.backup
+
+# 3. Laporan Hasil Testing & Evidence (Agar Repo Bersih)
+reports/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+*.png
+*.webm
+*.zip
+
+# 4. Folder Scratch & File Debug Sementara
+scratch/
+*.log
+
+# 5. OS & Editor Cache
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 6. Antigravity / Agent Temporary Storage
+.system_generated/

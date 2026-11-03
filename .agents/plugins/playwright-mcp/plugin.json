@@ -1,0 +1,5 @@
+{
+  "name": "playwright-mcp",
+  "version": "1.0.0",
+  "description": "Playwright MCP Server for automated browser testing and agentic web interactions"
+}

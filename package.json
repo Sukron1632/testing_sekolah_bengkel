@@ -1,0 +1,50 @@
+{
+  "name": "sekolah-bengkel-testing",
+  "version": "1.0.0",
+  "description": "Automated Testing Framework with Playwright MCP, Dual Gemini AI Data Generator, 3 Testing Modes (Admin, User, Public), and Google Sheets Reporting",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:admin": "playwright test tests/admin/ --headed",
+    "test:admin:sanity": "playwright test tests/admin/admin-readiness-check.spec.js --headed",
+    "test:user": "playwright test tests/user/ --headed",
+    "test:public": "playwright test tests/user/public-mode.spec.js --headed",
+    "test:sanity": "playwright test tests/admin/admin-readiness-check.spec.js --headed",
+    "test:cross-mode": "playwright test tests/e2e/cross-mode.spec.js --headed",
+    "test:all": "playwright test --headed",
+    "generate-data": "node src/data-generator/cli.js",
+    "start:mock": "node mock-server/server.js",
+    "sync:sheets": "node src/sheets/test-sheets.js",
+    "test:smoke-sanity": "playwright test tests/admin/smoke-sanity-full-admin.spec.js tests/user/smoke-sanity-full-user.spec.js tests/e2e/smoke-sanity-cross.spec.js",
+    "test:smoke-sanity:headed": "playwright test tests/admin/smoke-sanity-full-admin.spec.js tests/user/smoke-sanity-full-user.spec.js tests/e2e/smoke-sanity-cross.spec.js --headed",
+    "baseline:admin": "node src/baseline/seed_admin_baseline.js",
+    "baseline:user": "node src/baseline/seed_user_baseline.js",
+    "baseline:all": "node src/baseline/sync_all_baselines.js",
+    "baseline": "node src/baseline/sync_all_baselines.js",
+    "update:evidence": "node src/baseline/update_all_testcases_evidence.js"
+  },
+  "keywords": [
+    "playwright",
+    "mcp",
+    "gemini-ai",
+    "google-sheets",
+    "admin-mode",
+    "user-mode",
+    "public-mode",
+    "e2e-testing"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@google/genai": "^2.3.0",
+    "@playwright/test": "^1.58.0",
+    "csv-parser": "^3.2.0",
+    "csv-writer": "^1.6.0",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "googleapis": "^146.0.0"
+  }
+}
