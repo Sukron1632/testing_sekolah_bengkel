@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "3.1.0",
+  "generatedAt": null,
+  "policyNote": "Sanitized template for project-specific defect triage manifest. Populate from test execution artifacts or restore private project backup into config/defect_triage_manifest_v3.1.json.",
+  "counts": {
+    "totalFailedRows": 0,
+    "uniqueDefectClusters": 0,
+    "existingJiraCanonicalBugs": 0,
+    "candidateBugsAwaitingReview": 0,
+    "totalBlockedRows": 0,
+    "blockedByCategory": {},
+    "otherNonPassCount": 0
+  },
+  "defectClusters": [],
+  "blockedItems": [],
+  "otherNonPass": []
+}

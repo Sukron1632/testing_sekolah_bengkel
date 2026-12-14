@@ -1,0 +1,6 @@
+# Minimal line-ending & binary normalization without altering commit history
+* text=auto
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.webp binary

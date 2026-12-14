@@ -1,104 +1,51 @@
-# 🛠️ Framework Testing Otomatis: Playwright MCP + Dual Gemini AI + Google Sheets
-### Arsitektur Dual-Platform & Dual-Sheet (Admin LMS & Portal Siswa)
+# QA/QC Project Execution Workspace (`qa-project-workspace`)
 
-Framework pengujian otomatis end-to-end (E2E) dengan pemisahan root dan dasar pengujian yang jelas antara dua domain website yang berbeda sesuai **MASTER QA TESTING STANDARD v3.1**:
-1. **Admin Platform LMS**: [`https://lms.boostlab.id/`](https://lms.boostlab.id/) ➡️ Lembar kerja: `Test Case (Admin)` & `Error Report (Admin)`
-2. **Portal Siswa / Publik**: [`https://sekolahbengkel.boostlab.id/`](https://sekolahbengkel.boostlab.id/) ➡️ Lembar kerja: `Test Case (User)` & `Error Report (User)`
+Workspace eksekusi QA/QC lokal berbasis Playwright, Jira Cloud REST v3, Google Drive Evidence Archive, dan Dual Gemini AI.
 
----
-
-## 🌟 Arsitektur Pemisahan Root & Dasar Pengujian
-
-| Domain Platform | URL Target | Lembar Kerja Test Case (Read/Write) | Lembar Kerja Error Report (READ-ONLY) | Folder Root Pengujian | Perintah Menjalankan |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Admin LMS** | `https://lms.boostlab.id/` | `Test Case (Admin)` | `Error Report (Admin)` | [`tests/admin/`](file:///e:/Sekolah%20Bengkel%20Testing/tests/admin/) | `npm run test:admin`<br>`npm run test:sanity` |
-| **User / Public** | `https://sekolahbengkel.boostlab.id/` | `Test Case (User)` | `Error Report (User)` | [`tests/user/`](file:///e:/Sekolah%20Bengkel%20Testing/tests/user/) | `npm run test:user`<br>`npm run test:public` |
-| **Cross-Mode E2E** | Keduanya | `Test Case (Admin)` | — | [`tests/e2e/`](file:///e:/Sekolah%20Bengkel%20Testing/tests/e2e/) | `npm run test:cross-mode` |
+> **Kebijakan Clean GitHub (Zero-Data & Zero-Test-Script):**
+> Repositori ini dikonfigurasi agar **tidak pernah** mem-push script test target (`tests/`, `scripts/`), Page Objects (`src/pages/`), discovery/audit (`src/discovery/`, `src/audit/`, `src/baseline/`), kustomisasi engine per proyek (`src/`), data hasil generate (`config/*.json`, `data/*`, `reports/`, `scratch/`), rahasia (`.env`, `credentials.json`, `token.json`), maupun dokumen khusus sistem target ke GitHub. Semua aset tersebut disimpan lokal secara ter-ignore di `.gitignore` agar tetap berjalan normal secara lokal dan tidak mengotori GitHub.
 
 ---
 
-## 📁 Struktur Proyek Terisolasi
+## Panduan Eksternal (Di Luar Repo Git)
 
-```
-e:\Sekolah Bengkel Testing\
-├── tests\
-│   ├── admin\                     # Pengujian khusus platform Admin LMS (https://lms.boostlab.id/)
-│   ├── user\                      # Pengujian khusus platform Portal Siswa & Publik (https://sekolahbengkel.boostlab.id/)
-│   └── e2e\                       # Pengujian lintas sistem (Cross-Mode E2E)
-├── src\
-│   ├── pages\
-│   │   ├── admin\                 # Page Objects Admin (AdminLoginPage, AdminUserManagementPage, AdminNavPage)
-│   │   └── user\                  # Page Objects User (PublicLandingPage, StudentLoginPage, StudentRegisterPage, StudentDashboardPage)
-│   ├── baseline\
-│   │   ├── seed_admin_baseline.js # Seeder 35 Test Cases -> Sheet "Test Case (Admin)"
-│   │   ├── seed_user_baseline.js  # Seeder 12 Test Cases -> Sheet "Test Case (User)"
-│   │   └── sync_all_baselines.js  # Master Seeder untuk kedua sheet (Batch Sync)
-│   └── sheets\
-│       ├── google_apps_script.js  # Pure Dynamic QA Engine (Auto Header Detect & Dual-Domain Router)
-│       └── sheetsSync.js          # Dual-Domain Sync Client (Single & Batch Sync)
-├── data\
-│   ├── admin\                     # baseline_testcases_admin.csv (35 Canonical Test Cases)
-│   └── user\                      # baseline_testcases_user.csv (12 Canonical Test Cases)
-└── reports\
-    ├── admin\                     # test_results_admin.csv & error screenshots
-    ├── user\                      # test_results_user.csv & error screenshots
-    └── test_results.csv           # Master Unified Log
-```
+- **[../ATURAN_DASAR_QA_QC.md](../ATURAN_DASAR_QA_QC.md)** — Aturan dasar kanonik lintas sistem.
+- **[../PANDUAN_SETUP_SISTEM_BARU.md](../PANDUAN_SETUP_SISTEM_BARU.md)** — Panduan lengkap membuat folder, struktur, & setup untuk sistem baru.
+- **Core Reusable Framework:** Gunakan [`../QA-QC-Tools/`](../QA-QC-Tools/README.md) saat mengkloning atau memperbarui framework netral lintas proyek.
 
 ---
 
-## 📋 Kebijakan MASTER QA TESTING STANDARD v3.1
+## Struktur Tracked vs Gitignored & Fungsinya
 
-1. **Evidence on Error Only:**
-   - Jika status pengujian `Actual Result` = `[ Sesuai ]` (PASS), kolom **Evidence MUTLAK KOSONG** (`""`).
-   - Kolom Evidence HANYA diisi jika terjadi kegagalan / defect (`[ Tidak Sesuai ]` atau `Blocked`).
-2. **Wajib Sinkronisasi Online Langsung (Real-Time Apps Script Webhook):**
-   - Setiap pengujian yang dieksekusi (Playwright, Node.js runner, maupun AI agent) **WAJIB LANGSUNG DI-UPDATE secara otomatis ke Google Spreadsheet online** via Webhook Google Apps Script (`APPS_SCRIPT_WEBHOOK_URL`).
-   - Hasil pengujian langsung masuk ke tab yang sesuai (`Test Case (Admin)` atau `Test Case (User)`) dan dilarang hanya tertahan di penyimpanan lokal.
-3. **Read-Only Protection:**
-   - Lembar kerja `Error Report (Admin)` dan `Error Report (User)` bersifat **READ-ONLY** untuk menjaga integritas investigasi bug tim QA.
-4. **20 Tipe Uji Standar:**
-   - Mendukung Happy-Path, Negative, Security / Role, UI-UX, Smoke, Exploratory, Functional, API, Data Integrity, E2E, Sanity, Retest, Regression, Performance, Compatibility, dll.
+### 1. Tracked Skeleton (Aman di GitHub — Tanpa Data/Script Spesifik)
+| File / Folder | Fungsi |
+| :--- | :--- |
+| **`AGENTS.md`** & **`README.md`** | Aturan dasar root workspace dan ringkasan struktur/fungsi proyek. |
+| **`.gitignore`** & **`.gitattributes`** | Memblokir `.env`, kredensial, seluruh script test, state runtime, & aset khusus sistem. |
+| **`.env.example`** | Template placeholder konfigurasi environment, target URL, Jira, Drive, & Gemini AI. |
+| **`config/templates/*.template.json`** | Template skema JSON kosong (`jira_mapping`, `module_mapping`, `defect_triage_manifest`). |
+| **`data/testcases_template.csv`** | Header CSV skema kosong tanpa baris data proyek tertentu. |
+| **`package.json`**, **`package-lock.json`**, **`playwright.config.js`** | Definisi dependensi dan runner konfigurasi lokal. |
+
+### 2. Gitignored Per-Project Workspace (Tetap Berjalan Lokal, Tidak Ter-Push)
+| Folder / File | Fungsi Lokal |
+| :--- | :--- |
+| **`.env`**, **`credentials.json`**, **`token.json`** | Kredensial, token Jira/Gemini/Drive, dan URL target proyek aktif. |
+| **`config/*.json`** *(di luar `templates/`)* | Mapping field Jira, kamus modul, dan manifest klaster defect hasil generate. |
+| **`data/*`** *(di luar `.gitkeep` & header CSV)* | Dataset pengujian dan fixture gambar/media lokal. |
+| **`tests/`**, **`scripts/`**, **`mock-server/`** | Suite Playwright (Admin/User/E2E), skrip uji fungsional/eksplorasi, & mock lokal. |
+| **`src/`** | Page Objects (`src/pages/`), explorer (`src/discovery/`), & modul runner per sistem. |
+| **`reports/`**, **`playwright-report/`**, **`test-results/`**, **`scratch/`** | Bukti screenshot, run archive, draft Jira, dan hasil eksekusi lokal. |
+| **`.agents/`**, **`docs/`** | Aturan lokal & dokumen konteks sistem target (disimpan di luar repo bila dipindahkan). |
 
 ---
 
-## 🚦 5 Tahap Eksekusi Testing (Roadmap)
+## Quick Start Lokal
 
-1. **Tahap 1: Smoke & Sanity Testing (Gatekeeper)** — Pemeriksaan cepat kesiapan kedua server (< 2 menit).
-2. **Tahap 2: Functional & UI-UX Testing** — Eksplorasi fitur per modul (Katalog, Silabus, 4-Tab Editor Kursus, Brand Profile, Curriculum Builder).
-3. **Tahap 3: Security & Negative Testing** — Proteksi Route Guard, otentikasi login, logout, dan validasi form batas (*Edge-Case*).
-4. **Tahap 4: Integration & E2E Cross-Role** — Alur proses bisnis penuh dari Admin LMS hingga pengalaman Siswa di Portal.
-5. **Tahap 5: Retest & Full Regression** — Validasi defect fix, retest bug, dan evaluasi kesiapan rilis.
-
----
-
-## 🎮 Perintah Eksekusi Testing & Baseline
-
-```powershell
-# 1. Menjalankan Seeding Baseline Admin (35 Test Cases -> Sheet "Test Case (Admin)")
-npm run baseline:admin
-
-# 2. Menjalankan Seeding Baseline User (12 Test Cases -> Sheet "Test Case (User)")
-npm run baseline:user
-
-# 3. Menjalankan Seeding Seluruh Baseline (47 Test Cases)
-npm run baseline:all
-
-# 4. Menjalankan Uji Kesiapan Admin LMS (Sanity Check tanpa polusi data)
-npm run test:sanity
-
-# 5. Menjalankan Uji Kesiapan Portal Publik
-npm run test:public
-
-# 6. Menjalankan Uji E2E Cross-Mode
-npm run test:cross-mode
-
-# 7. Menjalankan Seluruh Uji Admin LMS
-npm run test:admin
-
-# 8. Menjalankan Seluruh Uji Portal Siswa & Publik
-npm run test:user
-
-# 9. Menjalankan Seluruh Pengujian Playwright
-npm run test:all
+```bash
+npm ci
+cp .env.example .env
+# Isi .env dengan target sistem Anda, lalu isi file runtime di config/ dari config/templates/
+npm run jira:check
+npm run test:jira:unit
 ```

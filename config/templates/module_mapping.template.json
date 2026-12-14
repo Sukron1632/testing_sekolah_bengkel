@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": null,
+  "note": "Empty schema skeleton. Populate runtime module mapping locally in config/module_mapping_v3.1.json (gitignored).",
+  "standardModules": [],
+  "mappings": {},
+  "reviewQueue": []
+}

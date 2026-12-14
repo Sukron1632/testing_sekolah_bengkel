@@ -1,0 +1,15 @@
+{
+  "version": "3.1.0",
+  "projectKey": "YOUR_PROJECT_KEY",
+  "siteUrl": "https://your-site.atlassian.net",
+  "updatedAt": null,
+  "records": {},
+  "testCaseIndex": {},
+  "testCases": {},
+  "testExecutions": {},
+  "driveFiles": {},
+  "links": {},
+  "quarantine": {},
+  "migrationLedger": [],
+  "pendingQueue": []
+}

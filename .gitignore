@@ -1,14 +1,18 @@
 # ==============================================================================
-# MASTER GITIGNORE: SEKOLAH BENGKEL AUTOMATION & QA TESTING ECOSYSTEM
+# MASTER GITIGNORE: SEKOLAH BENGKEL QA/QC AUTOMATION (JIRA_DRIVE V3.1)
 # ==============================================================================
 
-# 1. Environment & Secret Credentials (STRICT PRIVACY - DILARANG KE GITHUB)
+# 1. Environment & Secret Credentials (STRICT PRIVACY - NEVER COMMIT)
 .env
 .env.*
 !.env.example
 credentials.json
 token.json
 service-account.json
+*auth*.json
+*cookies*.json
+storage-state/
+.auth/
 *.pem
 *.key
 *.cert
@@ -22,22 +26,30 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# 3. Hasil Pengujian, Evidence, & Report Runs (Agar Repo Bersih dari Duplikasi)
-reports/
-test-results/
-playwright-report/
-blob-report/
+# 3. Hasil Pengujian, Evidence, & Run Archives (Local Output Only)
+/reports/
+/test-results/
+/playwright-report/
+/blob-report/
 playwright/.cache/
-allure-results/
-allure-report/
-coverage/
+/allure-results/
+/allure-report/
+/coverage/
 .nyc_output/
 
-# 4. Data & Dokumentasi Redundan (Tersinkronisasi Online di Google Sheets & Root Standard)
-data/
-docs/
+# 4. Runtime Project State vs Templates (Multi-Project & Clean-Install Safe)
+# Track templates; ignore active project mapping/triage state & lockfiles
+/config/*
+!/config/templates/
+/config/*.lock
+/config/*.json.lock
 
-# 5. Media, Video Recording & Binary Generasi AI (Cegah Bloatware Repo)
+# Track canonical data template only; ignore local generated CSV/media datasets
+/data/*
+!/data/.gitkeep
+!/data/testcases_template.csv
+
+# 5. Media, Video Recording, Spreadsheet Binaries & Archives
 *.png
 *.jpg
 *.jpeg
@@ -51,17 +63,21 @@ docs/
 *.tar.gz
 *.rar
 *.7z
+*.xlsx
+*.xls
 
-# 6. File Scratch, Debug, & Temporary Workspace
-scratch/
-tmp/
-temp/
+# 6. File Scratch, Debug, Backup Archives & Temporary Workspace
+/scratch/
+/tmp/
+/temp/
+_archive_backup_*/
+_verify_clean_install*/
 *.log
 *.tmp
 *.temp
 *.bak
 
-# 7. Microsoft Excel Temporary Lock Files
+# 7. Microsoft Office Temporary Lock Files
 ~$*.xlsx
 ~$*.xls
 ~$*.csv
@@ -80,11 +96,38 @@ Desktop.ini
 .system_generated/
 .gemini/
 
-# 10. Kode Asli Sistem / Upstream Application Source Code (STRICT ISOLATION)
-# Folder ini khusus untuk git clone / git pull berkala kode asli sistem agar AI mendapatkan
-# konteks penuh tanpa mengikutsertakan kode aplikasi saat git push di repositori testing ini.
+# 10. Upstream Application Source Code (STRICT ISOLATION)
 app/
 system-source/
 source-code/
 upstream/
+
+# 11. Target Test Scripts, Page Objects, Discovery, Audit, Mock & Legacy Sheets (NEVER PUSH)
+/tests/
+/mock-server/
+/scripts/
+/src/pages/
+/src/discovery/
+/src/audit/
+/src/baseline/
+/src/sheets/
+
+# 12. System-Specific Framework Customizations, Generated Runners & Domain Fixtures (NEVER PUSH)
+# Reusable framework core lives neutrally in QA-QC-Tools; keep target customizations out of GitHub.
+/src/canonical/
+/src/data-generator/
+/src/drive/
+/src/jira/
+/src/qa/
+/src/security/
+/src/storage/
+/src/utils/
+
+# 13. Per-System Docs, Local MCP Configs, Archives & Readiness Reports (Keep Outside Repo)
+/.agents/
+/docs/
+MASTER_QA_TESTING_STANDARD*.md
+CLEANUP_AND_GITHUB_READINESS_REPORT*.md
+HANDOFF.md
+PROGRESS.md
 
